@@ -68,8 +68,9 @@ uv run pywrangler dev      # needs uv >= 0.12.3
 uv run pywrangler deploy
 ```
 
-Deploy this Worker **before** `sumitos-api`: a service binding to a Worker that does not exist
-yet fails to deploy.
+Merging does not deploy this Worker, unlike the site and the API. After merging a change under `ai/`,
+run `npm run ai:deploy` from an up-to-date `master`. On a new account, deploy it **before** `sumitos-api`: a service
+binding to a Worker that does not exist yet fails to deploy.
 
 Dependencies are empty and should stay that way. Anything added has to exist in Pyodide, and a
 text assistant does not need pandas.

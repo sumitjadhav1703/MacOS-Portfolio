@@ -75,17 +75,16 @@ once in a way nothing else caught.
 
 - [ ] `package.json` version bumped
 - [ ] Changelog and version bump committed together
-- [ ] Tag created and pushed — `git push origin master --follow-tags`
+- [ ] Tag created and pushed — `git push origin v1.2.0`
 - [ ] `release.yml` went green
 - [ ] Draft release **read** before publishing — generated notes describe commits, not outcomes
 
 ## Deploy
 
-Order matters. A service binding to a Worker that does not exist yet fails to deploy.
+Merging to `master` already deployed the site and the API. Confirm it on the merged commit's checks:
 
-- [ ] `npm run worker:migrate` — schema first, if there is one
-- [ ] `npm run ai:deploy` — if `ai/` changed. Before the API, never after
-- [ ] `npm run worker:deploy`
+- [ ] Cloudflare build for `sumitos-api` went green — migrations, deploy and smoke
+- [ ] `npm run ai:deploy` — by hand, if `ai/` changed
 - [ ] Vercel build went green
 
 ## Verify it

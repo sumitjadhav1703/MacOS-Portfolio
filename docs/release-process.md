@@ -52,12 +52,13 @@ Do not cut a version for a content change. See above.
 1. Work through [release-checklist.md](release-checklist.md). All of it.
 2. Update `CHANGELOG.md`: move `Unreleased` into a dated version heading.
 3. Bump `package.json`.
-4. Commit both together: `Release v1.2.0`.
-5. Tag and push:
+4. Commit both together, `Release v1.2.0`, and merge it through a pull request. This deploys.
+5. Tag the merged commit and push the tag:
 
    ```bash
+   git switch master && git pull
    git tag -a v1.2.0 -m "v1.2.0"
-   git push origin master --follow-tags
+   git push origin v1.2.0
    ```
 
 6. `release.yml` runs the full gate and drafts a GitHub release with generated notes.
@@ -66,10 +67,13 @@ Do not cut a version for a content change. See above.
 
 ## Deploying
 
-CI does not deploy. That is deliberate: no Cloudflare or Vercel credential exists in this
-repository, so there is no token to leak and no way to make a tag push to production.
+Merging to `master` deploys the site and the API. If `ai/` changed, run `npm run ai:deploy`
+afterwards. A tag deploys nothing: it only drafts a release. The setup and its one ordering caveat are in
+[deployment.md](deployment.md#automatic-deploys). No Cloudflare or Vercel credential exists in this
+repository.
 
-Deploy in this order, from a machine that is already authenticated:
+If the automatic deploy is unavailable, deploy by hand in this order, from a machine that is
+already authenticated:
 
 ```bash
 # 1. Schema first, if the release has a migration.
@@ -112,7 +116,7 @@ Anything the newer code wrote to D1 or R2 stays written.
 
 ### The database — forward only
 
-**There is no rollback.** D1 migrations are forward-only: wrangler records what it has applied and
+**There is no rollback for a migration.** D1 migrations are forward-only: wrangler records what it has applied and
 never re-runs it. There is no down-migration in this repository and one must not be invented — a
 generated `DROP COLUMN` against a live database is how a portfolio loses its content permanently.
 
@@ -124,8 +128,8 @@ migrations/0004_fix_whatever_0003_did.sql
 
 Then `node scripts/check-migrations.mjs --write` and commit the checksums with it.
 
-This is why the checklist asks you to read the migration before tagging. It is the one step with
-no undo.
+This is why the checklist asks you to read the migration before merging: merging applies it. The
+last resort, restoring the whole database, is in [deployment.md](deployment.md#rollback).
 
 ### Which one do I need?
 

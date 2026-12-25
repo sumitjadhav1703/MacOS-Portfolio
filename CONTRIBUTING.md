@@ -40,6 +40,26 @@ node scripts/hash-password.mjs
 Branch off `master`. Name it for what it does: `feat/…`, `fix/…`, `chore/…`, `docs/…`. `master`
 is protected and takes changes through a pull request.
 
+## Getting a change live
+
+From any computer with `git`, Node 24 and `gh`:
+
+```bash
+git clone https://github.com/sumitjadhav1703/MacOS-Portfolio.git
+cd MacOS-Portfolio && npm ci
+git switch -c fix/something
+# edit, commit
+git push -u origin fix/something
+gh pr create --fill
+gh pr merge --auto --squash
+```
+
+The pull request merges itself once the required checks pass, and the merge deploys the site and the
+API. If you changed `ai/`, also run `npm run ai:deploy` (needs `npx wrangler login` and `uv`). With no setup at all, edit a file on github.com, open the pull request it offers, and click
+**Enable auto-merge**.
+
+Projects, the resume and other text need none of this: edit them in `/admin`.
+
 ## Before you push
 
 ```bash

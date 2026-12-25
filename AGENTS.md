@@ -316,11 +316,21 @@ during render.
    single quotes. In double quotes `$210000` expands to nothing, the secret arrives mangled, and
    the Worker rejects the correct password with no hint as to why.
 
+## How changes go live
+
+Merging to `master` is the deploy. Vercel builds the site; Cloudflare Workers Builds runs
+`npm run deploy:api` for the API and admin. **That includes migrations, which run against the live
+database.** Do not run `worker:deploy` or `worker:migrate` by hand unless the automatic path is
+broken. `ai/` is the exception: it is not connected, so run `npm run ai:deploy` after merging a
+change to it. The build settings live in the Cloudflare
+dashboard and are recorded in `docs/deployment.md`; change both together.
+
 ## Where the process lives
 
 - `CONTRIBUTING.md` — branching, the gate, which test layer a thing belongs in, commit style
 - `SECURITY.md` — how to report something, and how the security model actually works
-- `docs/release-process.md` — versioning, deploy order, and what can and cannot be rolled back
+- `docs/deployment.md` — first-time setup, the automatic deploy settings, rollback, troubleshooting
+- `docs/release-process.md` — versioning, and what can and cannot be rolled back
 - `docs/release-checklist.md` — the list to work through before tagging
 - `docs/github-settings.md` — branch protection and code security, which live in GitHub's
   settings and cannot be configured from this repository

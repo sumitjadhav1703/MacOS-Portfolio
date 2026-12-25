@@ -305,8 +305,43 @@ binding. That is intentional: one public surface, one CORS policy, one rate limi
 - `service "sumitos-ai" not found` — deploy `ai/` first.
 - A TypeScript error — `npm run worker:check` gives the same errors faster.
 
-Nothing deploys from CI, on purpose. `wrangler deploy` stays a deliberate human action, and that
-is what keeps every Cloudflare credential out of this repository.
+These commands are for the first deploy and for emergencies. After that, use automatic deploys.
+
+---
+
+## Automatic deploys
+
+Merging to `master` deploys the site and the API. Vercel builds the site. Cloudflare Workers Builds
+deploys `sumitos-api` from its own connection to this repository, configured in the dashboard under
+**Workers & Pages → sumitos-api → Settings → Builds**:
+
+| Setting | Value |
+|---|---|
+| Repository | `sumitjadhav1703/MacOS-Portfolio` |
+| Production branch | `master` |
+| Path | `/` |
+| Build command | none — clear the `npm run build` Cloudflare fills in; that builds the site |
+| Deploy command | `npm run deploy:api` |
+| API token | needs D1 edit, see below |
+| Preview builds | **off** |
+
+**`sumitos-ai` is not connected.** After merging a change under `ai/`, deploy it by hand from an
+up-to-date `master`: `npm run ai:deploy`.
+
+`npm run deploy:api` prints a D1 restore point, applies pending migrations, deploys the Worker and
+runs the smoke test against production. A failed migration stops it before any code ships. A failed
+smoke test turns the build red, but the new code is already live by then: roll it back.
+
+**The API token** must include **Account → D1 → Edit**, or migrations fail. The one in use is the
+account's `Workers Builds` token. The "Edit Cloudflare Workers" template plus D1 Edit is a narrower
+replacement. It lives in Cloudflare only. Never add it to this repository or to GitHub secrets.
+
+**Keep preview builds off.** With them on, code on an unmerged branch runs beside a token that can
+change the live database.
+
+**Order is not guaranteed.** The API and the site build separately, and the assistant waits for you.
+When a change alters how they talk to each other, ship it in separate pull requests: assistant, then
+API, then site.
 
 ---
 
@@ -335,7 +370,7 @@ Three names in total. Only the last is a secret.
 | Name | Lives in | Owner | Public? | How to change it |
 |---|---|---|---|---|
 | `NEXT_PUBLIC_API_URL` | Vercel project settings | You | Yes — it ships in the client bundle | Vercel dashboard, then redeploy |
-| `SITE_ORIGIN` | `wrangler.jsonc` → `vars` | The repository | Yes | Edit, commit, `npm run worker:deploy` |
+| `SITE_ORIGIN` | `wrangler.jsonc` → `vars` | The repository | Yes | Edit and merge to `master` |
 | `ADMIN_PASSWORD_HASH` | Cloudflare, encrypted | You | **No** | `npx wrangler secret put ADMIN_PASSWORD_HASH` |
 
 Locally the last two come from `.dev.vars` instead, which overrides `vars` in `wrangler.jsonc`.
@@ -398,13 +433,22 @@ still there; nothing rebuilds.
 
 ### D1 — there is no rollback
 
-Say it plainly: a D1 migration cannot be undone. There is no `down` migration and no snapshot to
-restore from. When a schema change is wrong, the fix is a **new numbered migration that corrects
-it**, applied the same way as any other. Editing an applied migration is worse than useless —
+Say it plainly: a D1 migration cannot be undone on its own. There is no `down` migration. When a
+schema change is wrong, the fix is a **new numbered migration that corrects it**, applied the same
+way as any other. Editing an applied migration is worse than useless —
 `check-migrations` will fail on the checksum, and the live database is already past it.
 
 This is why `npm run worker:migrate:local` exists and why the CI runs migrations on every pull
 request. A migration should have been applied twice locally before it ever meets production.
+
+The last resort is D1 Time Travel, which restores the **whole database** to an earlier point: 7 days
+back on the Free plan, 30 on Paid. Every deploy log prints a bookmark from just before its
+migrations. Restoring overwrites the live database, so every edit made in `/admin` since then is
+lost:
+
+```bash
+npx wrangler d1 time-travel restore sumitos --bookmark=<bookmark from the build log>
+```
 
 ### R2
 
