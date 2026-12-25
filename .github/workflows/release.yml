@@ -2,10 +2,9 @@ name: Release
 
 # A tag runs the full quality gate and then drafts a release. It does not deploy.
 #
-# Deployment stays a deliberate human action: `npm run worker:deploy` and `npm run ai:deploy` from
-# a machine that is already authenticated. That keeps every Cloudflare credential out of this
-# repository entirely — there is no token here to leak, and no workflow that could be made to
-# push to production by pushing a tag.
+# The site and the API deploy on merge to master, from Vercel and Cloudflare Workers Builds, which
+# hold their own credentials. The assistant is deployed by hand. That keeps every Cloudflare credential out of this repository entirely — there is
+# no token here to leak, and no workflow that could be made to push to production by pushing a tag.
 
 on:
   push:

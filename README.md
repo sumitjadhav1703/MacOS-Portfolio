@@ -116,9 +116,10 @@ Some things are still only checkable in a browser. [AGENTS.md](AGENTS.md) lists 
 | `dependency-review.yml` | pull request | blocks a new high or critical advisory |
 | `release.yml` | tag `v*` | runs the gate, drafts a release |
 
-Nothing deploys from CI. `wrangler deploy` stays a deliberate human action, which is what keeps
-every Cloudflare credential out of this repository. Branch protection is configured in GitHub
-rather than in these files — see [docs/github-settings.md](docs/github-settings.md).
+Merging to `master` deploys the site and the API. Vercel builds the site and Cloudflare Workers
+Builds deploys `sumitos-api`, each from its own connection to this repository, so no deploy
+credential is stored here. The assistant in `ai/` is deployed by hand with `npm run ai:deploy`. Branch protection is the gate: nothing reaches `master` until the checks above pass.
+See [docs/deployment.md](docs/deployment.md#automatic-deploys).
 
 ---
 
@@ -232,8 +233,8 @@ local site and the desktop quietly serves its bundled content instead of saying 
 <summary><b>Deploying, and rolling back</b></summary>
 
 [**docs/deployment.md**](docs/deployment.md) is the full runbook — every step with what it does,
-why it exists, where to run it, what to expect and what to do when it fails. The short version,
-in the order that works:
+why it exists, where to run it, what to expect and what to do when it fails. Day to day there is
+nothing to run unless `ai/` changed: merging to `master` deploys. This is the first-time setup, in the order that works:
 
 ```bash
 # 1. Enable R2 in the Cloudflare dashboard. Nothing on the command line can do it.
@@ -259,9 +260,8 @@ npx wrangler deployments list
 npx wrangler rollback [deployment-id]
 ```
 
-Worker deployments are versioned, so a bad deploy is one command back. Database changes are not —
-D1 has no rollback, and a bad migration is corrected by the next numbered one, never by editing
-the applied one.
+Worker deployments are versioned, so a bad deploy is one command back. Database changes are not:
+a bad migration is corrected by the next numbered one, never by editing the applied one.
 
 </details>
 
