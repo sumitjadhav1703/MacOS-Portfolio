@@ -27,6 +27,7 @@
     "worker:migrate:local": "wrangler d1 migrations apply sumitos --local",
     "worker:migrate": "wrangler d1 migrations apply sumitos --remote",
     "worker:deploy": "npm run admin:build && wrangler deploy",
+    "deploy:api": "wrangler d1 time-travel info sumitos && npm run worker:migrate && npm run worker:deploy && npm run smoke -- https://mac-os-portfolio-self-nine.vercel.app https://sumitos-api.jadhavsumit534.workers.dev",
     "ai:test": "uv run --directory ai pytest",
     "ai:dev": "uv run --directory ai pywrangler dev",
     "ai:deploy": "uv run --directory ai pywrangler deploy",
